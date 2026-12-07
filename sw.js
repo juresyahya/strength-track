@@ -1,5 +1,5 @@
 // Bump VERSION whenever you change any app file so phones pick up the update.
-const VERSION = 'lift-v3';
+const VERSION = 'lift-v4';
 const FILES = [
   './',
   'index.html',

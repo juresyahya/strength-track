@@ -20,7 +20,7 @@ html, body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -37,7 +37,7 @@ header {
   gap: 12px;
   margin-bottom: 20px;
 }
-header h1 { font-size: 30px; margin: 0; font-weight: 600; }
+header h1 { font-size: 30px; margin: 0; font-weight: 700; letter-spacing: -0.025em; }
 header .sub { color: var(--muted); font-size: 14px; }
 
 h2 {
@@ -174,7 +174,7 @@ button.card.detail-ex { display: block; width: 100%; text-align: left; }
 .seg.wide button { flex: 1; font-size: 15px; }
 .stat { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .stat-label { color: var(--muted); font-size: 13px; }
-.stat-value { font-size: 34px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-value { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat-value small { font-size: 16px; color: var(--muted); font-weight: 400; }
 .stat-sub { color: var(--muted); font-size: 14px; margin: 6px 0 4px; }
 .verdict { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; white-space: nowrap; color: var(--text); }
@@ -203,3 +203,6 @@ button.card.detail-ex { display: block; width: 100%; text-align: left; }
 .sess .t { font-weight: 600; font-size: 15px; }
 .sess .s { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 .sess .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* large titles: tight, iOS-style */
+h1 { letter-spacing: -0.025em; font-weight: 700; }
