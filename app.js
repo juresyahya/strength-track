@@ -127,14 +127,6 @@ function render() {
 function home() {
   const a = active();
   const past = db.workouts.filter(w => w.end).sort((x, y) => y.start - x.start);
-  // Exercises ordered by most recently trained
-  const ex = new Map();
-  for (const w of past) for (const e of w.exercises) {
-    const k = key(e.name);
-    if (!ex.has(k)) ex.set(k, 0);
-    ex.set(k, ex.get(k) + 1);
-  }
-  const names = exerciseNames();
   return `
     <header>
       <div><h1>Lift</h1><div class="sub">${past.length} workout${past.length === 1 ? '' : 's'} logged</div></div>
@@ -145,19 +137,67 @@ function home() {
         </svg>
       </button>
     </header>
+    ${past.length ? `
+      <div class="search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" value="${esc(searchQ)}" placeholder="Search workouts or exercises" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Search workouts">
+      </div>` : ''}
     <button class="primary" data-action="${a ? 'resume' : 'start'}">${a ? 'Resume workout' : 'Start workout'}</button>
-    ${ex.size ? `
+    <div id="results">${homeResults(past)}</div>
+  `;
+}
+
+// ---------- search ----------
+let searchQ = '';
+const terms = q => key(q).split(' ').filter(Boolean);
+
+// Everything a workout can be found by: exercise names and its date in several spellings.
+function haystack(w) {
+  const d = new Date(w.start);
+  return key([
+    ...w.exercises.map(e => e.name),
+    fmtDate(w.start),
+    d.toLocaleDateString(undefined, { month: 'long' }),
+    d.toLocaleDateString(undefined, { weekday: 'long' }),
+    d.toISOString().slice(0, 10),
+  ].join(' '));
+}
+
+function homeResults(past) {
+  const q = terms(searchQ);
+  const shown = q.length ? past.filter(w => { const h = haystack(w); return q.every(t => h.includes(t)); }) : past;
+
+  // Progress chips: exercises (most recently trained first), filtered by the search too
+  const names = exerciseNames();
+  const ex = new Map();
+  for (const w of past) for (const e of w.exercises) {
+    const k = key(e.name);
+    ex.set(k, (ex.get(k) || 0) + 1);
+  }
+  const chips = [...ex].filter(([k]) => !q.length || q.some(t => k.includes(t)));
+
+  const matchedExercises = w => (q.length ? w.exercises.filter(e => q.some(t => key(e.name).includes(t))) : []);
+
+  return `
+    ${chips.length ? `
       <h2>Progress</h2>
       <div class="chips">
-        ${[...ex].map(([k, n]) => `<button class="chip" data-action="progress" data-name="${esc(names.get(k))}">${esc(names.get(k))} <span>${n}</span></button>`).join('')}
+        ${chips.map(([k, n]) => `<button class="chip" data-action="progress" data-name="${esc(names.get(k))}">${esc(names.get(k))} <span>${n}</span></button>`).join('')}
       </div>` : ''}
-    <h2>History</h2>
-    ${past.length ? past.map(w => `
-      <button class="list-item" data-action="open" data-id="${w.id}">
-        <div class="t">${fmtDate(w.start)}</div>
-        <div class="s">${w.exercises.map(e => esc(displayName(e.name))).join(', ') || 'No exercises'}</div>
-        <div class="s">${fmtDur(w.end - w.start)} · ${volume(w).toLocaleString()} ${db.unit}</div>
-      </button>`).join('') : '<div class="empty">No workouts yet.</div>'}
+    <h2>History${q.length ? ` <span class="count">· ${shown.length} of ${past.length}</span>` : ''}</h2>
+    ${!past.length ? '<div class="empty">No workouts yet.</div>'
+      : !shown.length ? `<div class="empty">No workouts match “${esc(searchQ.trim())}”.</div>`
+      : shown.map(w => {
+        const hits = matchedExercises(w);
+        return `
+        <button class="list-item" data-action="open" data-id="${w.id}">
+          <div class="t">${fmtDate(w.start)}</div>
+          ${hits.length
+            ? hits.map(e => `<div class="s hit"><b>${esc(displayName(e.name))}</b> ${e.sets.map(setStr).join(' · ')}</div>`).join('')
+            : `<div class="s">${w.exercises.map(e => esc(displayName(e.name))).join(', ') || 'No exercises'}</div>`}
+          <div class="s">${fmtDur(w.end - w.start)} · ${volume(w).toLocaleString()} ${db.unit}</div>
+        </button>`;
+      }).join('')}
   `;
 }
 
@@ -445,6 +485,11 @@ document.addEventListener('click', ev => {
 // Typing in weight/reps: save without re-rendering (keeps keyboard open).
 $app.addEventListener('input', ev => {
   const el = ev.target;
+  if (el.id === 'search') {
+    searchQ = el.value;
+    document.getElementById('results').innerHTML = homeResults(db.workouts.filter(w => w.end).sort((x, y) => y.start - x.start));
+    return;
+  }
   if (!el.dataset.field) return;
   const s = active().exercises[el.dataset.ei].sets[el.dataset.si];
   s[el.dataset.field] = el.value.replace(',', '.');

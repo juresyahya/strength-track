@@ -215,3 +215,12 @@ h1 { letter-spacing: -0.025em; font-weight: 700; }
   background: var(--card); border: 1px solid var(--line);
   color: var(--text);
 }
+
+/* search */
+.search { position: relative; margin: -4px 0 14px; }
+.search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { padding-left: 38px; background: var(--card); border-radius: 12px; -webkit-appearance: none; appearance: none; }
+.search input::placeholder { color: var(--muted); }
+h2 .count { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.list-item .s.hit { color: var(--text); }
+.list-item .s.hit b { font-weight: 600; margin-right: 4px; }
