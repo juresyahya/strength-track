@@ -502,4 +502,20 @@ function stopTimer() { clearInterval(timerInt); $timer.classList.add('hidden'); 
 if (db.active && active()) view = { name: 'workout' };
 render();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    // Check for a new version every time the app is opened or brought back to the front.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update();
+    });
+  });
+  // When a new version takes over, reload once to show it. Your data is untouched,
+  // and an unfinished workout reopens where you left it.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+}
