@@ -206,3 +206,12 @@ button.card.detail-ex { display: block; width: 100%; text-align: left; }
 
 /* large titles: tight, iOS-style */
 h1 { letter-spacing: -0.025em; font-weight: 700; }
+
+/* round icon button (settings) — 44px = Apple's minimum tap target */
+.icon-btn {
+  width: 44px; height: 44px; padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--text);
+}
